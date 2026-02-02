@@ -35,7 +35,7 @@
 
 extern "C" uint64_t me_rx_seedheight(const uint64_t height);
 
-// forked version of the rx_slow_hash from monero
+// forked version of the rx_slow_hash from dinastycoin
 extern "C" void me_rx_slow_hash(const uint64_t mainheight, const uint64_t seedheight,
                              const char *seedhash,
                              const void *data, size_t length,
@@ -236,7 +236,7 @@ struct randomx_status
 };
 
 // modified version of the get_block_longhash
-// from monero to use me_rx_slow_hash
+// from dinastycoin to use me_rx_slow_hash
 bool
 me_get_block_longhash(const Blockchain *pbc,
                    const block& b,
@@ -1712,7 +1712,7 @@ show_ringmemberstx_jsonhex(string const& tx_hash_str)
 
     // add placeholder for sender and recipient details
     // this is most useful for unit testing on stagenet/testnet
-    // private monero networks, so we can easly put these
+    // private dinastycoin networks, so we can easly put these
     // networks accounts details here.
     tx_json["sender"] = json {
                             {"seed", ""},
@@ -1942,7 +1942,7 @@ show_my_outputs(string tx_hash_str,
 
     if (xmr_address_str.empty())
     {
-        return string("Monero address not provided!");
+        return string("Dinastycoin address not provided!");
     }
 
     if (viewkey_str.empty())
@@ -1962,7 +1962,7 @@ show_my_outputs(string tx_hash_str,
         return string("Cant get tx hash due to parse error: " + tx_hash_str);
     }
 
-    // parse string representing given monero address
+    // parse string representing given dinastycoin address
     cryptonote::address_parse_info address_info;
 
     if (!xmreg::parse_str_address(xmr_address_str,  address_info, nettype))
@@ -2798,6 +2798,7 @@ show_rawtx()
     return mstch::render(template_file["rawtx"], context);
 }
 
+#ifndef DISABLE_PUSHER
 string
 show_checkrawtx(string raw_tx_data, string action)
 {
@@ -3104,7 +3105,7 @@ show_checkrawtx(string raw_tx_data, string action)
 
             // ok, so its not signed tx data. but maybe it is raw tx data
             // used in rpc call "/sendrawtransaction". This is for example
-            // used in mymonero and openmonero projects.
+            // used in mydinastycoin and opendinastycoin projects.
 
             // to check this, first we need to encode data back to base64.
             // the reason is that txs submited to "/sendrawtransaction"
@@ -3436,6 +3437,14 @@ show_checkrawtx(string raw_tx_data, string action)
     // render the page
     return mstch::render(full_page, context, partials);
 }
+#else
+string show_checkrawtx(string, string)
+{
+    return string("Pusher disabilitato in questa build");
+}
+#endif
+
+#ifndef DISABLE_PUSHER
 
 string
 show_pushrawtx(string raw_tx_data, string action)
@@ -3467,7 +3476,7 @@ show_pushrawtx(string raw_tx_data, string action)
         ptx_vector.push_back({});
         ptx_vector.back().tx = parsed_tx;
     }
-    // if failed, treat raw_tx_data as base64 encoding of signed_monero_tx
+    // if failed, treat raw_tx_data as base64 encoding of signed_dinastycoin_tx
     else
     {
         string decoded_raw_tx_data = epee::string_encoding::base64_decode(raw_tx_data);
@@ -3641,6 +3650,12 @@ show_pushrawtx(string raw_tx_data, string action)
     // render the page
     return mstch::render(full_page, context);
 }
+#else
+string show_pushrawtx(string, string)
+{
+    return string("Pusher disabilitato in questa build");
+}
+#endif
 
 
 string
@@ -4120,11 +4135,11 @@ search(string search_text)
     result_html = default_txt;
 
 
-    // check if monero address is given based on its length
+    // check if dinastycoin address is given based on its length
     // if yes, then we can only show its public components
     if (search_str_length == 95)
     {
-        // parse string representing given monero address
+        // parse string representing given dinastycoin address
         address_parse_info address_info;
 
         cryptonote::network_type nettype_addr {cryptonote::network_type::MAINNET};
@@ -4144,7 +4159,7 @@ search(string search_text)
         return show_address_details(address_info, nettype_addr);
     }
 
-    // check if integrated monero address is given based on its length
+    // check if integrated dinastycoin address is given based on its length
     // if yes, then show its public components search tx based on encrypted id
     if (search_str_length == 106)
     {
@@ -4695,7 +4710,7 @@ json_rawtransaction(string tx_hash_str)
         }
     }
 
-    // get raw tx json as in monero
+    // get raw tx json as in dinastycoin
 
     try
     {
@@ -5106,7 +5121,7 @@ json_rawblock(string block_no_or_hash)
         return j_response;
     }
 
-    // get raw tx json as in monero
+    // get raw tx json as in dinastycoin
 
     try
     {
@@ -5450,7 +5465,7 @@ json_outputs(string tx_hash_str,
     if (address_str.empty())
     {
         j_response["status"]  = "error";
-        j_response["message"] = "Monero address not provided";
+        j_response["message"] = "dinastycoin address not provided";
         return j_response;
     }
 
@@ -5481,13 +5496,13 @@ json_outputs(string tx_hash_str,
         return j_response;
     }
 
-    // parse string representing given monero address
+    // parse string representing given dinastycoin address
     address_parse_info address_info;
 
     if (!xmreg::parse_str_address(address_str,  address_info, nettype))
     {
         j_response["status"]  = "error";
-        j_response["message"] = "Cant parse monero address: " + address_str;
+        j_response["message"] = "Cant parse dinastycoin address: " + address_str;
         return j_response;
 
     }
@@ -5690,7 +5705,7 @@ json_outputsblocks(string _limit,
     if (address_str.empty())
     {
         j_response["status"]  = "error";
-        j_response["message"] = "Monero address not provided";
+        j_response["message"] = "dinastycoin address not provided";
         return j_response;
     }
 
@@ -5701,13 +5716,13 @@ json_outputsblocks(string _limit,
         return j_response;
     }
 
-    // parse string representing given monero address
+    // parse string representing given dinastycoin address
     address_parse_info address_info;
 
     if (!xmreg::parse_str_address(address_str, address_info, nettype))
     {
         j_response["status"]  = "error";
-        j_response["message"] = "Cant parse monero address: " + address_str;
+        j_response["message"] = "Cant parse dinastycoin address: " + address_str;
         return j_response;
 
     }
@@ -5853,10 +5868,10 @@ json_networkinfo()
     json j_info;
 
     // get basic network info
-    if (!get_monero_network_info(j_info))
+    if (!get_dinastycoin_network_info(j_info))
     {
         j_response["status"]  = "error";
-        j_response["message"] = "Cant get monero network info";
+        j_response["message"] = "Cant get dinastycoin network info";
         //return j_response;
     }
 
@@ -5951,7 +5966,7 @@ json_version()
             {"last_git_commit_hash", string {GIT_COMMIT_HASH}},
             {"last_git_commit_date", string {GIT_COMMIT_DATETIME}},
             {"git_branch_name"     , string {GIT_BRANCH_NAME}},
-            {"monero_version_full" , string {MONERO_VERSION_FULL}},
+            {"dinastycoin_version_full" , string {MONERO_VERSION_FULL}},
             {"api"                 , ONIONEXPLORER_RPC_VERSION},
             {"blockchain_height"   , core_storage->get_current_blockchain_height()}
     };
@@ -7069,7 +7084,7 @@ get_footer()
             {"last_git_commit_hash", string {GIT_COMMIT_HASH}},
             {"last_git_commit_date", string {GIT_COMMIT_DATETIME}},
             {"git_branch_name"     , string {GIT_BRANCH_NAME}},
-            {"monero_version_full" , string {MONERO_VERSION_FULL}},
+            {"dinastycoin_version_full" , string {MONERO_VERSION_FULL}},
             {"api"                 , std::to_string(ONIONEXPLORER_RPC_VERSION_MAJOR)
                                      + "."
                                      + std::to_string(ONIONEXPLORER_RPC_VERSION_MINOR)},
